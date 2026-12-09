@@ -2,6 +2,18 @@
 
 マウスで文字を選ぶだけで、その文字がクリップボードにコピーされる Mac のメニューバーアプリです。ブラウザ、エディタ、ターミナルなど、どのアプリで選んでも Cmd+C を押さずに貼り付けられます。
 
+## インストール
+
+Apple シリコンの Mac、macOS 13 以降で動きます。[Homebrew](https://brew.sh/ja/) で入れます。
+
+```sh
+brew install --cask watahiki606/tap/select-copy
+```
+
+「アプリケーション」フォルダに SelectCopy が入ります。初めて開いたときは、下の「初めて使うときの設定」で許可を出します。
+
+[Releases](https://github.com/watahiki606/select-copy/releases) から zip を落として、中の SelectCopy を「アプリケーション」フォルダに移しても使えます。
+
 ## 使い方
 
 1. SelectCopy を開くと、メニューバーにクリップボードのアイコンが出ます。メニューバーが混んでいるとアイコンは「«」の中にしまわれるので、「«」を押して探します。
@@ -24,7 +36,7 @@
 
 SelectCopy がほかのアプリで選ばれた文字を読むには、Mac の設定で許可が要ります。
 
-1. Finder で、ホームフォルダの中の「アプリケーション」フォルダを開き、SelectCopy をダブルクリックします。
+1. Spotlight か、Finder の「アプリケーション」フォルダから SelectCopy を開きます。
 2. 許可を求める案内が出たら、「システム設定を開く」を押します。案内が出ないときは、メニューバーのアイコンから「アクセシビリティを許可する…」を選びます。
 3. システム設定の「プライバシーとセキュリティ」の中に、ほかのアプリの操作を許可する一覧が開きます。英語表示の macOS 27 では「Device Control and Data Access」、以前の macOS では「アクセシビリティ」という名前です。一覧にある SelectCopy のスイッチをオンにします。Mac のログインパスワードか Touch ID を求められたら入力します。
 4. 文字を選んでみて、コピーされれば完了です。されないときは、メニューから SelectCopy を終了し、もう一度開きます。
@@ -36,6 +48,12 @@ Xcode のコマンドラインツールが入った Mac で、次を実行しま
 ```sh
 ./build.sh          # build/SelectCopy.app を作る
 ./build.sh install  # 作ったうえで ~/Applications/SelectCopy.app に入れる
+```
+
+配布用の zip は、Developer ID で署名し、Apple の公証を通して作ります。`NOTARY_PROFILE` には `xcrun notarytool store-credentials` で保存したプロファイル名を渡します。
+
+```sh
+NOTARY_PROFILE=<プロファイル名> ./build.sh release  # build/SelectCopy-<版>.zip ができる
 ```
 
 署名には、キーチェーンにある「Apple Development」の証明書を使います。別の証明書を使うときは `SIGN_ID="Developer ID Application" ./build.sh install` のように指定します。証明書がないときは簡易署名になり、作り直すたびにアクセシビリティの許可をやり直す必要があります。
