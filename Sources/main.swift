@@ -54,7 +54,6 @@ func readSelection(of app: NSRunningApplication) -> Selection {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var mouseDownLocation = NSEvent.mouseLocation
-    private var trusted = false
 
     private var enabled: Bool {
         get { UserDefaults.standard.object(forKey: "enabled") as? Bool ?? true }
@@ -62,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        trusted = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
+        _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
         statusItem.menu = NSMenu()
         statusItem.menu?.delegate = self
         updateIcon()
@@ -78,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func handle(_ gesture: ClickGesture) {
-        guard enabled, trusted, gesture.selectsText else { return }
+        guard enabled, gesture.selectsText, AXIsProcessTrusted() else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             guard let app = NSWorkspace.shared.frontmostApplication,
                   app.processIdentifier != getpid(),
@@ -97,11 +96,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        trusted = AXIsProcessTrusted()
         menu.removeAllItems()
         add(to: menu, "選択したらコピー", #selector(toggleEnabled), checked: enabled)
         add(to: menu, "ログイン時に起動", #selector(toggleLoginItem), checked: SMAppService.mainApp.status == .enabled)
-        if !trusted { add(to: menu, "アクセシビリティを許可する…", #selector(openAccessibilitySettings)) }
+        if !AXIsProcessTrusted() { add(to: menu, "アクセシビリティを許可する…", #selector(openAccessibilitySettings)) }
         menu.addItem(.separator())
         add(to: menu, "SelectCopy を終了", #selector(NSApplication.terminate(_:)), key: "q", target: NSApp)
     }
